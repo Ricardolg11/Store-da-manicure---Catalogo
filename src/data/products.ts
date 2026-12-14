@@ -1,3 +1,9 @@
+import heroBanner from '../assets/images/hero_store_banner_1797218524431.jpg';
+import gelConstrutorImg from '../assets/images/product_gel_construtor_1797218525615.jpg';
+import cabineLedImg from '../assets/images/product_cabine_led_1797218525205.jpg';
+import motorLixadeiraImg from '../assets/images/product_motor_lixadeira_1797218527464.jpg';
+import topCoatImg from '../assets/images/product_top_coat_1797218527610.jpg';
+import primerAcidoImg from '../assets/images/product_primer_acido_1797218526995.jpg';
 import { CategoryId, Product } from '../types/catalog';
 
 export const WHATSAPP_NUMBER = '558596939322';
