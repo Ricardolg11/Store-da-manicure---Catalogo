@@ -1,6 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Check, Minus, Plus, ShoppingBag, X } from 'lucide-react';
+import {
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Minus,
+  Plus,
+  ShoppingBag,
+  X,
+} from 'lucide-react';
 import { Product, ProductVariant } from '../types/catalog';
 import { formatBRL } from '../utils/whatsapp';
 import { ProductVisual } from './ProductVisual';
@@ -9,23 +17,65 @@ interface ProductModalProps {
   product: Product | null;
   onClose: () => void;
   onAddToCart: (product: Product, variant: ProductVariant, quantity: number) => void;
+  onPrevProduct?: () => void;
+  onNextProduct?: () => void;
+  currentPosition?: number;
+  totalCount?: number;
 }
 
-export function ProductModal({ product, onClose, onAddToCart }: ProductModalProps) {
+export function ProductModal({
+  product,
+  onClose,
+  onAddToCart,
+  onPrevProduct,
+  onNextProduct,
+  currentPosition,
+  totalCount,
+}: ProductModalProps) {
   const [selectedVariantId, setSelectedVariantId] = useState<string>('');
   const [quantity, setQuantity] = useState<number>(1);
+  const [navDirection, setNavDirection] = useState<number>(1);
+  const bodyScrollRef = useRef<HTMLDivElement | null>(null);
+  const touchStartX = useRef<number | null>(null);
+
+  const canNavigate = Boolean(
+    onPrevProduct && onNextProduct && totalCount && totalCount > 1
+  );
 
   useEffect(() => {
     if (product) {
       setSelectedVariantId(product.variants[0]?.id ?? '');
       setQuantity(1);
+      bodyScrollRef.current?.scrollTo({ top: 0 });
     }
   }, [product]);
+
+  const triggerPrev = () => {
+    if (!onPrevProduct) return;
+    setNavDirection(-1);
+    onPrevProduct();
+  };
+
+  const triggerNext = () => {
+    if (!onNextProduct) return;
+    setNavDirection(1);
+    onNextProduct();
+  };
 
   useEffect(() => {
     if (!product) return;
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
+      if (event.key === 'Escape') {
+        onClose();
+      } else if (event.key === 'ArrowLeft' && canNavigate && onPrevProduct) {
+        event.preventDefault();
+        setNavDirection(-1);
+        onPrevProduct();
+      } else if (event.key === 'ArrowRight' && canNavigate && onNextProduct) {
+        event.preventDefault();
+        setNavDirection(1);
+        onNextProduct();
+      }
     };
     document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', handleKeyDown);
@@ -33,7 +83,7 @@ export function ProductModal({ product, onClose, onAddToCart }: ProductModalProp
       document.body.style.overflow = '';
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [product, onClose]);
+  }, [product, onClose, canNavigate, onPrevProduct, onNextProduct]);
 
   const activeVariant =
     product?.variants.find((v) => v.id === selectedVariantId) ?? product?.variants[0];
@@ -44,6 +94,26 @@ export function ProductModal({ product, onClose, onAddToCart }: ProductModalProp
     if (!product || !activeVariant) return;
     onAddToCart(product, activeVariant, quantity);
     onClose();
+  };
+
+  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (!canNavigate) return;
+    touchStartX.current = e.touches[0]?.clientX ?? null;
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (!canNavigate) return;
+    const startX = touchStartX.current;
+    const endX = e.changedTouches[0]?.clientX ?? null;
+    touchStartX.current = null;
+    if (startX === null || endX === null) return;
+    const delta = startX - endX;
+    if (Math.abs(delta) < 50) return;
+    if (delta > 0) {
+      triggerNext();
+    } else {
+      triggerPrev();
+    }
   };
 
   return (
@@ -78,21 +148,31 @@ export function ProductModal({ product, onClose, onAddToCart }: ProductModalProp
               <div className="w-10 h-1 rounded-full bg-[#D5CCE0]" />
             </div>
 
-            {/* Close Button */}
+            {/* Floating Close Button */}
             <button
               type="button"
               onClick={onClose}
               aria-label="Fechar detalhes do produto"
-              className="absolute top-3.5 right-3.5 z-20 w-11 h-11 rounded-full bg-white/90 hover:bg-white text-[#16111D] border border-[#E5DDF0] shadow-sm flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B0F47]"
+              className="absolute top-3.5 right-3.5 z-20 w-10 h-10 rounded-full bg-white/85 hover:bg-white text-[#16111D] border border-[#E5DDF0] shadow-xs flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B0F47]"
             >
-              <X className="w-5 h-5" aria-hidden="true" />
+              <X className="w-4 h-4" aria-hidden="true" />
             </button>
 
             {/* Scrollable Body */}
-            <div className="overflow-y-auto flex-1">
-              <div className="grid grid-cols-1 sm:grid-cols-12">
-                {/* Product Visual */}
-                <div className="sm:col-span-5 bg-[#F2EEF6] aspect-[4/3] sm:aspect-auto sm:min-h-[320px] relative overflow-hidden">
+            <div ref={bodyScrollRef} className="overflow-y-auto flex-1">
+              <motion.div
+                key={product.id}
+                initial={{ opacity: 0.35, x: navDirection * 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                className="grid grid-cols-1 sm:grid-cols-12"
+              >
+                {/* Product Visual (supports horizontal touch swipe and subtle side arrows) */}
+                <div
+                  onTouchStart={handleTouchStart}
+                  onTouchEnd={handleTouchEnd}
+                  className="sm:col-span-5 bg-[#F2EEF6] aspect-[4/3] sm:aspect-auto sm:min-h-[320px] relative overflow-hidden"
+                >
                   <ProductVisual
                     name={product.name}
                     image={product.image}
@@ -109,6 +189,27 @@ export function ProductModal({ product, onClose, onAddToCart }: ProductModalProp
                     >
                       {product.badge}
                     </span>
+                  )}
+
+                  {canNavigate && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={triggerPrev}
+                        aria-label="Produto anterior"
+                        className="absolute left-2.5 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white/60 hover:bg-white/90 active:scale-95 backdrop-blur-xs text-[#2B0F47]/75 hover:text-[#2B0F47] border border-black/8 shadow-xs flex items-center justify-center transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B0F47]"
+                      >
+                        <ChevronLeft className="w-5 h-5" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={triggerNext}
+                        aria-label="Próximo produto"
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white/60 hover:bg-white/90 active:scale-95 backdrop-blur-xs text-[#2B0F47]/75 hover:text-[#2B0F47] border border-black/8 shadow-xs flex items-center justify-center transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B0F47]"
+                      >
+                        <ChevronRight className="w-5 h-5" aria-hidden="true" />
+                      </button>
+                    </>
                   )}
                 </div>
 
@@ -203,7 +304,7 @@ export function ProductModal({ product, onClose, onAddToCart }: ProductModalProp
                     </div>
                   </div>
                 </div>
-              </div>
+              </motion.div>
             </div>
 
             {/* Sticky Purchase Bar */}
@@ -242,7 +343,7 @@ export function ProductModal({ product, onClose, onAddToCart }: ProductModalProp
                 className="flex-1 min-h-[46px] px-4 py-2.5 rounded-xl bg-[#D4AF37] hover:bg-[#E6C766] active:scale-[0.98] text-[#140D1C] text-sm font-bold inline-flex items-center justify-center gap-2 shadow-sm transition-all duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B0F47]"
               >
                 <ShoppingBag className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>Adicionar à Sacola</span>
+                <span>Adicionar</span>
                 <span className="tabular-nums font-semibold">· {formatBRL(lineTotal)}</span>
               </button>
             </div>

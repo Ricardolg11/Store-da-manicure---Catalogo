@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
+  AlertCircle,
   Check,
   Copy,
   MessageCircle,
@@ -10,13 +11,43 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { CartItem, DeliveryMode, PaymentMethod } from '../types/catalog';
+import {
+  CartItem,
+  DeliveryAddress,
+  DeliveryMode,
+  PaymentMethod,
+} from '../types/catalog';
 import {
   buildWhatsAppOrderMessage,
   buildWhatsAppOrderUrl,
   formatBRL,
 } from '../utils/whatsapp';
 import { ProductVisual } from './ProductVisual';
+
+const ADDRESS_STORAGE_KEY = 'store-da-manicure-address-v1';
+
+const EMPTY_ADDRESS: DeliveryAddress = {
+  street: '',
+  number: '',
+  neighborhood: '',
+  complement: '',
+};
+
+function loadSavedAddress(): DeliveryAddress {
+  try {
+    const raw = window.localStorage.getItem(ADDRESS_STORAGE_KEY);
+    if (!raw) return EMPTY_ADDRESS;
+    const parsed = JSON.parse(raw);
+    return {
+      street: typeof parsed?.street === 'string' ? parsed.street : '',
+      number: typeof parsed?.number === 'string' ? parsed.number : '',
+      neighborhood: typeof parsed?.neighborhood === 'string' ? parsed.neighborhood : '',
+      complement: typeof parsed?.complement === 'string' ? parsed.complement : '',
+    };
+  } catch {
+    return EMPTY_ADDRESS;
+  }
+}
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -37,8 +68,20 @@ export function CartDrawer({
 }: CartDrawerProps) {
   const [deliveryMode, setDeliveryMode] = useState<DeliveryMode>('Entrega');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('Pix');
+  const [address, setAddress] = useState<DeliveryAddress>(loadSavedAddress);
+  const [showAddressErrors, setShowAddressErrors] = useState(false);
   const [note, setNote] = useState('');
   const [copied, setCopied] = useState(false);
+
+  const addressSectionRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(ADDRESS_STORAGE_KEY, JSON.stringify(address));
+    } catch {
+      // Ignore storage errors in restricted browsing modes
+    }
+  }, [address]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -53,16 +96,53 @@ export function CartDrawer({
     };
   }, [isOpen, onClose]);
 
+  const missingStreet = deliveryMode === 'Entrega' && !address.street.trim();
+  const missingNumber = deliveryMode === 'Entrega' && !address.number.trim();
+  const missingNeighborhood = deliveryMode === 'Entrega' && !address.neighborhood.trim();
+  const isAddressValid = !missingStreet && !missingNumber && !missingNeighborhood;
+
   const totalUnits = items.reduce((acc, item) => acc + item.quantity, 0);
   const subtotal = items.reduce((acc, item) => acc + item.unitPrice * item.quantity, 0);
-  const whatsappUrl = buildWhatsAppOrderUrl(items, subtotal, deliveryMode, paymentMethod, note);
+  const whatsappUrl = buildWhatsAppOrderUrl(
+    items,
+    subtotal,
+    deliveryMode,
+    paymentMethod,
+    deliveryMode === 'Entrega' ? address : undefined,
+    note
+  );
+
+  const handleUpdateAddress = (field: keyof DeliveryAddress, value: string) => {
+    setAddress((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const handleDeliveryModeChange = (mode: DeliveryMode) => {
+    setDeliveryMode(mode);
+    if (mode === 'Retirada na loja') {
+      setShowAddressErrors(false);
+    }
+  };
+
+  const handleFinalizeClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    if (!isAddressValid) {
+      event.preventDefault();
+      setShowAddressErrors(true);
+      addressSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  };
 
   const handleCopySummary = async () => {
+    if (!isAddressValid) {
+      setShowAddressErrors(true);
+      addressSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
     const summary = buildWhatsAppOrderMessage(
       items,
       subtotal,
       deliveryMode,
       paymentMethod,
+      deliveryMode === 'Entrega' ? address : undefined,
       note
     );
     try {
@@ -241,7 +321,7 @@ export function CartDrawer({
                             <button
                               key={mode}
                               type="button"
-                              onClick={() => setDeliveryMode(mode)}
+                              onClick={() => handleDeliveryModeChange(mode)}
                               aria-pressed={active}
                               className={`min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-150 cursor-pointer whitespace-nowrap ${
                                 active
@@ -255,6 +335,119 @@ export function CartDrawer({
                         })}
                       </div>
                     </div>
+
+                    {/* Conditional Delivery Address Form */}
+                    {deliveryMode === 'Entrega' && (
+                      <div
+                        ref={addressSectionRef}
+                        className="p-3.5 rounded-xl bg-white/5 border border-white/10 space-y-2.5"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="text-xs font-semibold text-[#E6C766]">
+                            Endereço de entrega
+                          </p>
+                          <span className="text-[11px] text-[#B5A5CA]">Campos obrigatórios *</span>
+                        </div>
+
+                        <div>
+                          <label
+                            htmlFor="address-street"
+                            className="block text-[11px] font-medium text-[#D6CCE4] mb-1"
+                          >
+                            Rua / Endereço *
+                          </label>
+                          <input
+                            id="address-street"
+                            type="text"
+                            required
+                            value={address.street}
+                            onChange={(e) => handleUpdateAddress('street', e.target.value)}
+                            placeholder="Ex: Rua Barão do Rio Branco"
+                            aria-invalid={showAddressErrors && missingStreet}
+                            className={`w-full min-h-[42px] px-3 py-2 rounded-xl bg-white/8 border text-xs text-[#FAF8FC] placeholder:text-[#8E81A1] focus:outline-none focus:border-[#D4AF37] ${
+                              showAddressErrors && missingStreet
+                                ? 'border-[#F97066]'
+                                : 'border-white/12'
+                            }`}
+                          />
+                        </div>
+
+                        <div className="grid grid-cols-12 gap-2.5">
+                          <div className="col-span-4">
+                            <label
+                              htmlFor="address-number"
+                              className="block text-[11px] font-medium text-[#D6CCE4] mb-1"
+                            >
+                              Número *
+                            </label>
+                            <input
+                              id="address-number"
+                              type="text"
+                              required
+                              value={address.number}
+                              onChange={(e) => handleUpdateAddress('number', e.target.value)}
+                              placeholder="Ex: 1240"
+                              aria-invalid={showAddressErrors && missingNumber}
+                              className={`w-full min-h-[42px] px-3 py-2 rounded-xl bg-white/8 border text-xs text-[#FAF8FC] placeholder:text-[#8E81A1] focus:outline-none focus:border-[#D4AF37] ${
+                                showAddressErrors && missingNumber
+                                  ? 'border-[#F97066]'
+                                  : 'border-white/12'
+                              }`}
+                            />
+                          </div>
+
+                          <div className="col-span-8">
+                            <label
+                              htmlFor="address-neighborhood"
+                              className="block text-[11px] font-medium text-[#D6CCE4] mb-1"
+                            >
+                              Bairro *
+                            </label>
+                            <input
+                              id="address-neighborhood"
+                              type="text"
+                              required
+                              value={address.neighborhood}
+                              onChange={(e) => handleUpdateAddress('neighborhood', e.target.value)}
+                              placeholder="Ex: Aldeota"
+                              aria-invalid={showAddressErrors && missingNeighborhood}
+                              className={`w-full min-h-[42px] px-3 py-2 rounded-xl bg-white/8 border text-xs text-[#FAF8FC] placeholder:text-[#8E81A1] focus:outline-none focus:border-[#D4AF37] ${
+                                showAddressErrors && missingNeighborhood
+                                  ? 'border-[#F97066]'
+                                  : 'border-white/12'
+                              }`}
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <label
+                            htmlFor="address-complement"
+                            className="block text-[11px] font-medium text-[#D6CCE4] mb-1"
+                          >
+                            Complemento / Referência (opcional)
+                          </label>
+                          <input
+                            id="address-complement"
+                            type="text"
+                            value={address.complement}
+                            onChange={(e) => handleUpdateAddress('complement', e.target.value)}
+                            placeholder="Ex: Apto 302, próximo à praça"
+                            className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-white/8 border border-white/12 text-xs text-[#FAF8FC] placeholder:text-[#8E81A1] focus:outline-none focus:border-[#D4AF37]"
+                          />
+                        </div>
+
+                        {showAddressErrors && !isAddressValid && (
+                          <p
+                            role="alert"
+                            className="flex items-center gap-1.5 text-xs font-medium text-[#FDA29B] pt-0.5"
+                          >
+                            <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                            <span>Preencha rua, número e bairro para continuar com a entrega.</span>
+                          </p>
+                        )}
+                      </div>
+                    )}
 
                     <div>
                       <p className="text-xs font-medium text-[#D6CCE4] mb-2">
@@ -294,7 +487,7 @@ export function CartDrawer({
                         type="text"
                         value={note}
                         onChange={(e) => setNote(e.target.value)}
-                        placeholder="Ex: Bairro para entrega ou preferência de cor"
+                        placeholder="Ex: Preciso de troco ou horário preferencial"
                         className="w-full min-h-[42px] px-3.5 py-2 rounded-xl bg-white/8 border border-white/12 text-xs text-[#FAF8FC] placeholder:text-[#8E81A1] focus:outline-none focus:border-[#D4AF37]"
                       />
                     </div>
@@ -313,10 +506,18 @@ export function CartDrawer({
                   </span>
                 </div>
 
+                {showAddressErrors && !isAddressValid && (
+                  <p role="alert" className="text-xs text-[#FDA29B] flex items-center gap-1.5">
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>Informe rua, número e bairro antes de enviar o pedido.</span>
+                  </p>
+                )}
+
                 <a
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={handleFinalizeClick}
                   className="w-full min-h-[50px] px-5 py-3 rounded-xl bg-[#D4AF37] hover:bg-[#E6C766] active:scale-[0.99] text-[#140D1C] text-sm font-bold inline-flex items-center justify-center gap-2 shadow-lg shadow-[#D4AF37]/15 transition-all duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 >
                   <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />

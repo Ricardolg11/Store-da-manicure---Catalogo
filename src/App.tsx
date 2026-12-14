@@ -207,6 +207,34 @@ export default function App() {
   const hasActiveFilters =
     activeCategory !== 'Todos' || quickFilter !== 'all' || searchQuery.trim().length > 0;
 
+  const navigableProducts = useMemo(() => {
+    if (
+      selectedProduct &&
+      filteredProducts.some((item) => item.id === selectedProduct.id)
+    ) {
+      return filteredProducts;
+    }
+    return PRODUCTS;
+  }, [filteredProducts, selectedProduct]);
+
+  const selectedProductIndex = useMemo(() => {
+    if (!selectedProduct) return -1;
+    return navigableProducts.findIndex((item) => item.id === selectedProduct.id);
+  }, [navigableProducts, selectedProduct]);
+
+  const handleSelectPrevProduct = useCallback(() => {
+    if (selectedProductIndex < 0 || navigableProducts.length <= 1) return;
+    const prevIndex =
+      (selectedProductIndex - 1 + navigableProducts.length) % navigableProducts.length;
+    setSelectedProduct(navigableProducts[prevIndex]);
+  }, [navigableProducts, selectedProductIndex]);
+
+  const handleSelectNextProduct = useCallback(() => {
+    if (selectedProductIndex < 0 || navigableProducts.length <= 1) return;
+    const nextIndex = (selectedProductIndex + 1) % navigableProducts.length;
+    setSelectedProduct(navigableProducts[nextIndex]);
+  }, [navigableProducts, selectedProductIndex]);
+
   return (
     <div className="min-h-screen flex flex-col bg-[#0F0B14] text-[#FAF8FC]">
       <Header
@@ -219,6 +247,7 @@ export default function App() {
         <PromoBanner
           products={PRODUCTS.filter((p) => Boolean(p.image))}
           onSelectProduct={setSelectedProduct}
+          onExploreCatalog={scrollToCatalog}
         />
 
         {/* Catalog Controls & Grid */}
@@ -351,6 +380,10 @@ export default function App() {
         product={selectedProduct}
         onClose={() => setSelectedProduct(null)}
         onAddToCart={handleAddToCart}
+        onPrevProduct={handleSelectPrevProduct}
+        onNextProduct={handleSelectNextProduct}
+        currentPosition={selectedProductIndex >= 0 ? selectedProductIndex + 1 : undefined}
+        totalCount={navigableProducts.length}
       />
 
       {/* Slide-Over Cart Drawer */}

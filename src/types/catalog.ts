@@ -61,3 +61,10 @@ export interface CartItem {
 export type DeliveryMode = 'Entrega' | 'Retirada na loja';
 
 export type PaymentMethod = 'Pix' | 'Dinheiro' | 'Cartão';
+
+export interface DeliveryAddress {
+  street: string;
+  number: string;
+  neighborhood: string;
+  complement: string;
+}

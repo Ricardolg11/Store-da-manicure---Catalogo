@@ -1,5 +1,5 @@
 import { WHATSAPP_NUMBER } from '../data/products';
-import { CartItem, DeliveryMode, PaymentMethod } from '../types/catalog';
+import { CartItem, DeliveryAddress, DeliveryMode, PaymentMethod } from '../types/catalog';
 
 export function formatBRL(value: number): string {
   return new Intl.NumberFormat('pt-BR', {
@@ -13,6 +13,7 @@ export function buildWhatsAppOrderMessage(
   subtotal: number,
   deliveryMode: DeliveryMode,
   paymentMethod: PaymentMethod,
+  address?: DeliveryAddress,
   customerNote?: string
 ): string {
   const lines: string[] = [
@@ -30,9 +31,21 @@ export function buildWhatsAppOrderMessage(
     );
   });
 
+  lines.push('', `*Recebimento:* ${deliveryMode}`);
+
+  if (deliveryMode === 'Entrega' && address) {
+    lines.push(
+      '*Endereço de entrega:*',
+      `   • Rua: ${address.street.trim()}`,
+      `   • Número: ${address.number.trim()}`,
+      `   • Bairro: ${address.neighborhood.trim()}`
+    );
+    if (address.complement.trim()) {
+      lines.push(`   • Complemento: ${address.complement.trim()}`);
+    }
+  }
+
   lines.push(
-    '',
-    `*Recebimento:* ${deliveryMode}`,
     `*Forma de pagamento:* ${paymentMethod}`,
     `*Total do pedido:* ${formatBRL(subtotal)}`
   );
@@ -51,6 +64,7 @@ export function buildWhatsAppOrderUrl(
   subtotal: number,
   deliveryMode: DeliveryMode,
   paymentMethod: PaymentMethod,
+  address?: DeliveryAddress,
   customerNote?: string
 ): string {
   const text = buildWhatsAppOrderMessage(
@@ -58,6 +72,7 @@ export function buildWhatsAppOrderUrl(
     subtotal,
     deliveryMode,
     paymentMethod,
+    address,
     customerNote
   );
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
