@@ -5,7 +5,7 @@ import path from 'path';
 import {defineConfig} from 'vite';
 
 export default defineConfig({
-  base: '/Store-da-manicure---Catalogo/'
+  base: '/Store-da-manicure---Catalogo/',
   return {
     plugins: [
       react(),
