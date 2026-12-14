@@ -1,0 +1,6 @@
+{
+  "name": "Store da Manicure — Catálogo Profissional",
+  "description": "Catálogo digital interativo da Store da Manicure (@storedamanicure). Produtos profissionais para Nail Designers com pedido direto pelo WhatsApp.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
