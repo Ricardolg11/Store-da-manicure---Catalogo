@@ -3,7 +3,7 @@ import { CategoryId, Product } from '../types/catalog';
 export const WHATSAPP_NUMBER = '558596939322';
 export const INSTAGRAM_HANDLE = '@storedamanicure';
 export const INSTAGRAM_URL = 'https://instagram.com/storedamanicure';
-export const HERO_BANNER_IMAGE = '/src/assets/images/hero_store_banner_1797218524431.jpg';
+export const HERO_BANNER_IMAGE = './src/assets/images/hero_store_banner_1797218524431.jpg';
 
 export const CATEGORIES: CategoryId[] = [
   'Todos',
@@ -27,7 +27,7 @@ export const PRODUCTS: Product[] = [
       'Gel autonivelante de alta viscosidade para construção, ponto de tensão e curvatura C firme. Baixa sensação térmica na cabine e acabamento natural impecável.',
     specs: ['Peso líquido: 25g', 'Tempo de cura: 60s LED / 120s UV', 'Uso profissional em fibra, molde e tips'],
     variantLabel: 'Escolha a tonalidade',
-    image: '/src/assets/images/product_gel_construtor_1797218525615.jpg',
+    image: './src/assets/images/product_gel_construtor_1797218525615.jpg',
     variants: [
       { id: 'nude-rose', label: 'Nude Rosé', swatch: '#D8A39D' },
       { id: 'pink-translucido', label: 'Pink Translúcido', swatch: '#E8B8C2' },
@@ -46,7 +46,7 @@ export const PRODUCTS: Product[] = [
       'Cabine profissional com 36 LEDs estrategicamente posicionados sem ponto cego, sensor infravermelho automático, visor digital e modo Low Heat para clientes sensíveis.',
     specs: ['Potência real: 48W Dual LED/UV', 'Temporizador: 10s, 30s, 60s e 99s', 'Base removível magnética · Bivolt'],
     variantLabel: 'Cor & Voltagem',
-    image: '/src/assets/images/product_cabine_led_1797218525205.jpg',
+    image: './src/assets/images/product_cabine_led_1797218525205.jpg',
     variants: [
       { id: 'perola-bivolt', label: 'Branco Pérola · Bivolt', swatch: '#F4F1EC' },
       { id: 'roxo-bivolt', label: 'Roxo Metálico · Bivolt', swatch: '#4B1F73' },
@@ -64,7 +64,7 @@ export const PRODUCTS: Product[] = [
       'Caneta de alto torque silenciosa e sem trepidação, ideal para acabamento fino, remoção segura e cutilagem russa. Acompanha pedal e suporte de bancada.',
     specs: ['Rotação ajustável até 35.000 RPM', 'Função reverso (destros e canhotos)', 'Acompanha kit inicial de brocas'],
     variantLabel: 'Selecione a voltagem',
-    image: '/src/assets/images/product_motor_lixadeira_1797218527464.jpg',
+    image: './src/assets/images/product_motor_lixadeira_1797218527464.jpg',
     variants: [
       { id: '110v-gold', label: '110V · Champagne Gold', swatch: '#D4B67B' },
       { id: '220v-gold', label: '220V · Champagne Gold', swatch: '#D4B67B' },
@@ -82,7 +82,7 @@ export const PRODUCTS: Product[] = [
       'Selante sem goma com efeito espelhado de longa duração que não amarela e protege contra riscos e manchas de pigmentos por mais de 30 dias.',
     specs: ['Volume: 15ml · Sem camada de dispersão', 'Secagem em cabine LED/UV: 60s', 'Filtro UV anti-amarelamento'],
     variantLabel: 'Acabamento',
-    image: '/src/assets/images/product_top_coat_1797218527610.jpg',
+    image: './src/assets/images/product_top_coat_1797218527610.jpg',
     variants: [
       { id: 'cristal-sem-goma', label: 'Cristal Sem Goma', swatch: '#EFEBF5' },
       { id: 'shimmer-ouro', label: 'Shimmer Dourado Fino', swatch: '#DFC174', priceDelta: 4 },
@@ -100,7 +100,7 @@ export const PRODUCTS: Product[] = [
       'Promotor de aderência formulado especialmente para lâminas oleosas ou com histórico de descolamento. Garante máxima fixação em gel, fibra e acrílico.',
     specs: ['Volume: 15ml · Secagem ao ar', 'Evaporação rápida sem cabine', 'Pincel de precisão anti-excesso'],
     variantLabel: 'Apresentação',
-    image: '/src/assets/images/product_primer_acido_1797218526995.jpg',
+    image: './src/assets/images/product_primer_acido_1797218526995.jpg',
     variants: [
       { id: 'unitario-15ml', label: 'Frasco 15ml' },
       { id: 'kit-duplo', label: 'Kit Duplo (2x 15ml)', priceDelta: 24 },
