@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-display: "Cormorant Garamond", Georgia, serif;
@@ -21,6 +22,11 @@
 @layer base {
   html {
     font-family: var(--font-sans);
+    background-color: #F7F4FA;
+    color: var(--color-ink);
+  }
+
+  html.dark {
     background-color: var(--color-obsidian);
     color: #F7F5FA;
   }

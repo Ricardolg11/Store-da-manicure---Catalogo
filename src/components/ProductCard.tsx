@@ -13,7 +13,7 @@ export function ProductCard({ product, onSelect, onQuickAdd }: ProductCardProps)
   const hasMultipleVariants = product.variants.length > 1;
 
   return (
-    <article className="group bg-[#FAF8FC] rounded-2xl overflow-hidden flex flex-col border border-white/10 transition-transform duration-200 hover:-translate-y-0.5 shadow-sm hover:shadow-xl hover:shadow-black/30">
+    <article className="group bg-white dark:bg-[#FAF8FC] rounded-2xl overflow-hidden flex flex-col border border-[#E5DDF0] dark:border-white/10 transition-all duration-200 hover:-translate-y-0.5 shadow-xs hover:shadow-lg hover:shadow-[#2B0F47]/10 dark:hover:shadow-black/30">
       {/* Clickable Visual + Info Area */}
       <button
         type="button"

@@ -179,18 +179,18 @@ export function CartDrawer({
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-10 w-full max-w-md h-full bg-[#130E1A] text-[#FAF8FC] border-l border-white/10 shadow-2xl flex flex-col"
+            className="relative z-10 w-full max-w-md h-full bg-[#F7F4FA] dark:bg-[#130E1A] text-[#16111D] dark:text-[#FAF8FC] border-l border-[#E4DCEB] dark:border-white/10 shadow-2xl flex flex-col"
           >
             {/* Drawer Header */}
-            <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-4 shrink-0">
+            <div className="px-5 py-4 bg-white dark:bg-[#130E1A] border-b border-[#E4DCEB] dark:border-white/10 flex items-center justify-between gap-4 shrink-0">
               <div>
                 <h2
                   id="cart-drawer-title"
-                  className="font-editorial text-2xl font-semibold text-[#FAF8FC] leading-none"
+                  className="font-editorial text-2xl font-semibold text-[#2B0F47] dark:text-[#FAF8FC] leading-none"
                 >
                   Sua Sacola
                 </h2>
-                <p className="text-xs text-[#C6B9D8] mt-1 tabular-nums">
+                <p className="text-xs text-[#66597A] dark:text-[#C6B9D8] mt-1 tabular-nums">
                   {totalUnits === 0
                     ? 'Nenhum item selecionado'
                     : `${totalUnits} ${totalUnits === 1 ? 'produto selecionado' : 'produtos selecionados'}`}
@@ -202,7 +202,7 @@ export function CartDrawer({
                   <button
                     type="button"
                     onClick={onClearCart}
-                    className="min-h-[40px] px-2.5 text-xs font-medium text-[#C6B9D8] hover:text-[#FAF8FC] transition-colors cursor-pointer"
+                    className="min-h-[40px] px-2.5 text-xs font-medium text-[#66597A] hover:text-[#2B0F47] dark:text-[#C6B9D8] dark:hover:text-[#FAF8FC] transition-colors cursor-pointer"
                   >
                     Limpar
                   </button>
@@ -211,7 +211,7 @@ export function CartDrawer({
                   type="button"
                   onClick={onClose}
                   aria-label="Fechar sacola"
-                  className="w-11 h-11 rounded-xl bg-white/8 hover:bg-white/14 text-[#FAF8FC] flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
+                  className="w-11 h-11 rounded-xl bg-[#F2EEF6] hover:bg-[#E7E0F0] dark:bg-white/8 dark:hover:bg-white/14 text-[#2B0F47] dark:text-[#FAF8FC] flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
                 >
                   <X className="w-5 h-5" aria-hidden="true" />
                 </button>
@@ -222,13 +222,13 @@ export function CartDrawer({
             <div className="flex-1 overflow-y-auto px-5 py-4">
               {items.length === 0 ? (
                 <div className="h-full flex flex-col items-center justify-center text-center py-12 px-4">
-                  <div className="w-16 h-16 rounded-2xl bg-[#2B0F47]/70 border border-[#D4AF37]/30 flex items-center justify-center text-[#E6C766]">
+                  <div className="w-16 h-16 rounded-2xl bg-[#EFEAF5] dark:bg-[#2B0F47]/70 border border-[#D4AF37]/40 dark:border-[#D4AF37]/30 flex items-center justify-center text-[#A98622] dark:text-[#E6C766]">
                     <ShoppingBag className="w-7 h-7" aria-hidden="true" />
                   </div>
-                  <p className="mt-4 font-editorial text-2xl font-semibold text-[#FAF8FC]">
+                  <p className="mt-4 font-editorial text-2xl font-semibold text-[#2B0F47] dark:text-[#FAF8FC]">
                     Sua sacola está vazia
                   </p>
-                  <p className="mt-1.5 text-sm text-[#BDB0CF] max-w-xs leading-relaxed">
+                  <p className="mt-1.5 text-sm text-[#5C526B] dark:text-[#BDB0CF] max-w-xs leading-relaxed">
                     Explore o catálogo profissional, escolha suas variações e monte seu pedido em poucos toques.
                   </p>
                   <button
@@ -244,7 +244,7 @@ export function CartDrawer({
                   {items.map((item) => (
                     <div
                       key={item.key}
-                      className="p-3 rounded-2xl bg-[#FAF8FC] text-[#16111D] flex gap-3 shadow-sm"
+                      className="p-3 rounded-2xl bg-white dark:bg-[#FAF8FC] text-[#16111D] border border-[#E6DFEF] dark:border-transparent flex gap-3 shadow-xs"
                     >
                       <div className="w-20 h-20 rounded-xl bg-[#F2EEF6] overflow-hidden shrink-0">
                         <ProductVisual
@@ -308,13 +308,13 @@ export function CartDrawer({
                     </div>
                   ))}
 
-                  {/* Delivery Mode & Optional Note */}
-                  <div className="pt-3 mt-4 border-t border-white/10 space-y-3">
+                  {/* Delivery Mode, Address, Payment & Optional Note */}
+                  <div className="pt-3 mt-4 border-t border-[#E4DCEB] dark:border-white/10 space-y-3">
                     <div>
-                      <p className="text-xs font-medium text-[#D6CCE4] mb-2">
+                      <p className="text-xs font-medium text-[#4A3D5E] dark:text-[#D6CCE4] mb-2">
                         Como prefere receber?
                       </p>
-                      <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-white/6 border border-white/10">
+                      <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#ECE6F4] dark:bg-white/6 border border-[#DFD6E8] dark:border-white/10">
                         {(['Entrega', 'Retirada na loja'] as DeliveryMode[]).map((mode) => {
                           const active = deliveryMode === mode;
                           return (
@@ -325,8 +325,8 @@ export function CartDrawer({
                               aria-pressed={active}
                               className={`min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-150 cursor-pointer whitespace-nowrap ${
                                 active
-                                  ? 'bg-[#3E1666] text-[#FAF8FC] shadow-sm border border-[#D4AF37]/40'
-                                  : 'text-[#C6B9D8] hover:text-[#FAF8FC]'
+                                  ? 'bg-[#2B0F47] dark:bg-[#3E1666] text-[#FAF8FC] shadow-sm border border-[#D4AF37]/40'
+                                  : 'text-[#574A6B] hover:text-[#2B0F47] dark:text-[#C6B9D8] dark:hover:text-[#FAF8FC]'
                               }`}
                             >
                               {mode}
@@ -340,19 +340,21 @@ export function CartDrawer({
                     {deliveryMode === 'Entrega' && (
                       <div
                         ref={addressSectionRef}
-                        className="p-3.5 rounded-xl bg-white/5 border border-white/10 space-y-2.5"
+                        className="p-3.5 rounded-xl bg-white dark:bg-white/5 border border-[#E4DCEB] dark:border-white/10 space-y-2.5"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <p className="text-xs font-semibold text-[#E6C766]">
+                          <p className="text-xs font-semibold text-[#2B0F47] dark:text-[#E6C766]">
                             Endereço de entrega
                           </p>
-                          <span className="text-[11px] text-[#B5A5CA]">Campos obrigatórios *</span>
+                          <span className="text-[11px] text-[#756789] dark:text-[#B5A5CA]">
+                            Campos obrigatórios *
+                          </span>
                         </div>
 
                         <div>
                           <label
                             htmlFor="address-street"
-                            className="block text-[11px] font-medium text-[#D6CCE4] mb-1"
+                            className="block text-[11px] font-medium text-[#4A3D5E] dark:text-[#D6CCE4] mb-1"
                           >
                             Rua / Endereço *
                           </label>
@@ -364,10 +366,10 @@ export function CartDrawer({
                             onChange={(e) => handleUpdateAddress('street', e.target.value)}
                             placeholder="Ex: Rua Barão do Rio Branco"
                             aria-invalid={showAddressErrors && missingStreet}
-                            className={`w-full min-h-[42px] px-3 py-2 rounded-xl bg-white/8 border text-xs text-[#FAF8FC] placeholder:text-[#8E81A1] focus:outline-none focus:border-[#D4AF37] ${
+                            className={`w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#FAF8FC] dark:bg-white/8 border text-xs text-[#16111D] dark:text-[#FAF8FC] placeholder:text-[#9687AC] dark:placeholder:text-[#8E81A1] focus:outline-none focus:border-[#D4AF37] ${
                               showAddressErrors && missingStreet
-                                ? 'border-[#F97066]'
-                                : 'border-white/12'
+                                ? 'border-[#D92D20] dark:border-[#F97066]'
+                                : 'border-[#DCD3E8] dark:border-white/12'
                             }`}
                           />
                         </div>
@@ -376,7 +378,7 @@ export function CartDrawer({
                           <div className="col-span-4">
                             <label
                               htmlFor="address-number"
-                              className="block text-[11px] font-medium text-[#D6CCE4] mb-1"
+                              className="block text-[11px] font-medium text-[#4A3D5E] dark:text-[#D6CCE4] mb-1"
                             >
                               Número *
                             </label>
@@ -388,10 +390,10 @@ export function CartDrawer({
                               onChange={(e) => handleUpdateAddress('number', e.target.value)}
                               placeholder="Ex: 1240"
                               aria-invalid={showAddressErrors && missingNumber}
-                              className={`w-full min-h-[42px] px-3 py-2 rounded-xl bg-white/8 border text-xs text-[#FAF8FC] placeholder:text-[#8E81A1] focus:outline-none focus:border-[#D4AF37] ${
+                              className={`w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#FAF8FC] dark:bg-white/8 border text-xs text-[#16111D] dark:text-[#FAF8FC] placeholder:text-[#9687AC] dark:placeholder:text-[#8E81A1] focus:outline-none focus:border-[#D4AF37] ${
                                 showAddressErrors && missingNumber
-                                  ? 'border-[#F97066]'
-                                  : 'border-white/12'
+                                  ? 'border-[#D92D20] dark:border-[#F97066]'
+                                  : 'border-[#DCD3E8] dark:border-white/12'
                               }`}
                             />
                           </div>
@@ -399,7 +401,7 @@ export function CartDrawer({
                           <div className="col-span-8">
                             <label
                               htmlFor="address-neighborhood"
-                              className="block text-[11px] font-medium text-[#D6CCE4] mb-1"
+                              className="block text-[11px] font-medium text-[#4A3D5E] dark:text-[#D6CCE4] mb-1"
                             >
                               Bairro *
                             </label>
@@ -411,10 +413,10 @@ export function CartDrawer({
                               onChange={(e) => handleUpdateAddress('neighborhood', e.target.value)}
                               placeholder="Ex: Aldeota"
                               aria-invalid={showAddressErrors && missingNeighborhood}
-                              className={`w-full min-h-[42px] px-3 py-2 rounded-xl bg-white/8 border text-xs text-[#FAF8FC] placeholder:text-[#8E81A1] focus:outline-none focus:border-[#D4AF37] ${
+                              className={`w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#FAF8FC] dark:bg-white/8 border text-xs text-[#16111D] dark:text-[#FAF8FC] placeholder:text-[#9687AC] dark:placeholder:text-[#8E81A1] focus:outline-none focus:border-[#D4AF37] ${
                                 showAddressErrors && missingNeighborhood
-                                  ? 'border-[#F97066]'
-                                  : 'border-white/12'
+                                  ? 'border-[#D92D20] dark:border-[#F97066]'
+                                  : 'border-[#DCD3E8] dark:border-white/12'
                               }`}
                             />
                           </div>
@@ -423,7 +425,7 @@ export function CartDrawer({
                         <div>
                           <label
                             htmlFor="address-complement"
-                            className="block text-[11px] font-medium text-[#D6CCE4] mb-1"
+                            className="block text-[11px] font-medium text-[#4A3D5E] dark:text-[#D6CCE4] mb-1"
                           >
                             Complemento / Referência (opcional)
                           </label>
@@ -433,14 +435,14 @@ export function CartDrawer({
                             value={address.complement}
                             onChange={(e) => handleUpdateAddress('complement', e.target.value)}
                             placeholder="Ex: Apto 302, próximo à praça"
-                            className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-white/8 border border-white/12 text-xs text-[#FAF8FC] placeholder:text-[#8E81A1] focus:outline-none focus:border-[#D4AF37]"
+                            className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#FAF8FC] dark:bg-white/8 border border-[#DCD3E8] dark:border-white/12 text-xs text-[#16111D] dark:text-[#FAF8FC] placeholder:text-[#9687AC] dark:placeholder:text-[#8E81A1] focus:outline-none focus:border-[#D4AF37]"
                           />
                         </div>
 
                         {showAddressErrors && !isAddressValid && (
                           <p
                             role="alert"
-                            className="flex items-center gap-1.5 text-xs font-medium text-[#FDA29B] pt-0.5"
+                            className="flex items-center gap-1.5 text-xs font-medium text-[#B42318] dark:text-[#FDA29B] pt-0.5"
                           >
                             <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                             <span>Preencha rua, número e bairro para continuar com a entrega.</span>
@@ -450,10 +452,10 @@ export function CartDrawer({
                     )}
 
                     <div>
-                      <p className="text-xs font-medium text-[#D6CCE4] mb-2">
+                      <p className="text-xs font-medium text-[#4A3D5E] dark:text-[#D6CCE4] mb-2">
                         Forma de pagamento
                       </p>
-                      <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-white/6 border border-white/10">
+                      <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-[#ECE6F4] dark:bg-white/6 border border-[#DFD6E8] dark:border-white/10">
                         {(['Pix', 'Dinheiro', 'Cartão'] as PaymentMethod[]).map((method) => {
                           const active = paymentMethod === method;
                           return (
@@ -464,8 +466,8 @@ export function CartDrawer({
                               aria-pressed={active}
                               className={`min-h-[40px] px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all duration-150 cursor-pointer whitespace-nowrap ${
                                 active
-                                  ? 'bg-[#3E1666] text-[#FAF8FC] shadow-sm border border-[#D4AF37]/40'
-                                  : 'text-[#C6B9D8] hover:text-[#FAF8FC]'
+                                  ? 'bg-[#2B0F47] dark:bg-[#3E1666] text-[#FAF8FC] shadow-sm border border-[#D4AF37]/40'
+                                  : 'text-[#574A6B] hover:text-[#2B0F47] dark:text-[#C6B9D8] dark:hover:text-[#FAF8FC]'
                               }`}
                             >
                               {method}
@@ -478,7 +480,7 @@ export function CartDrawer({
                     <div>
                       <label
                         htmlFor="order-note"
-                        className="block text-xs font-medium text-[#D6CCE4] mb-1.5"
+                        className="block text-xs font-medium text-[#4A3D5E] dark:text-[#D6CCE4] mb-1.5"
                       >
                         Observação (opcional)
                       </label>
@@ -488,7 +490,7 @@ export function CartDrawer({
                         value={note}
                         onChange={(e) => setNote(e.target.value)}
                         placeholder="Ex: Preciso de troco ou horário preferencial"
-                        className="w-full min-h-[42px] px-3.5 py-2 rounded-xl bg-white/8 border border-white/12 text-xs text-[#FAF8FC] placeholder:text-[#8E81A1] focus:outline-none focus:border-[#D4AF37]"
+                        className="w-full min-h-[42px] px-3.5 py-2 rounded-xl bg-white dark:bg-white/8 border border-[#DCD3E8] dark:border-white/12 text-xs text-[#16111D] dark:text-[#FAF8FC] placeholder:text-[#9687AC] dark:placeholder:text-[#8E81A1] focus:outline-none focus:border-[#D4AF37]"
                       />
                     </div>
                   </div>
@@ -498,16 +500,21 @@ export function CartDrawer({
 
             {/* Drawer Footer */}
             {items.length > 0 && (
-              <div className="p-5 border-t border-white/10 bg-[#0F0B14] space-y-3 shrink-0">
+              <div className="p-5 border-t border-[#E4DCEB] dark:border-white/10 bg-white dark:bg-[#0F0B14] space-y-3 shrink-0">
                 <div className="flex items-baseline justify-between">
-                  <span className="text-sm text-[#C6B9D8]">Subtotal estimado</span>
-                  <span className="text-2xl font-bold text-[#E6C766] tabular-nums">
+                  <span className="text-sm text-[#5C526B] dark:text-[#C6B9D8]">
+                    Subtotal estimado
+                  </span>
+                  <span className="text-2xl font-bold text-[#2B0F47] dark:text-[#E6C766] tabular-nums">
                     {formatBRL(subtotal)}
                   </span>
                 </div>
 
                 {showAddressErrors && !isAddressValid && (
-                  <p role="alert" className="text-xs text-[#FDA29B] flex items-center gap-1.5">
+                  <p
+                    role="alert"
+                    className="text-xs text-[#B42318] dark:text-[#FDA29B] flex items-center gap-1.5"
+                  >
                     <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                     <span>Informe rua, número e bairro antes de enviar o pedido.</span>
                   </p>
@@ -518,7 +525,7 @@ export function CartDrawer({
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={handleFinalizeClick}
-                  className="w-full min-h-[50px] px-5 py-3 rounded-xl bg-[#D4AF37] hover:bg-[#E6C766] active:scale-[0.99] text-[#140D1C] text-sm font-bold inline-flex items-center justify-center gap-2 shadow-lg shadow-[#D4AF37]/15 transition-all duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                  className="w-full min-h-[50px] px-5 py-3 rounded-xl bg-[#D4AF37] hover:bg-[#E6C766] active:scale-[0.99] text-[#140D1C] text-sm font-bold inline-flex items-center justify-center gap-2 shadow-lg shadow-[#D4AF37]/15 transition-all duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B0F47] dark:focus-visible:ring-white"
                 >
                   <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>Finalizar Pedido no WhatsApp</span>
@@ -527,16 +534,22 @@ export function CartDrawer({
                 <button
                   type="button"
                   onClick={handleCopySummary}
-                  className="w-full min-h-[42px] px-4 py-2 rounded-xl bg-white/6 hover:bg-white/10 border border-white/10 text-xs font-medium text-[#DDD3EA] inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                  className="w-full min-h-[42px] px-4 py-2 rounded-xl bg-[#F4EFF9] hover:bg-[#EAE1F4] dark:bg-white/6 dark:hover:bg-white/10 border border-[#DFD6E8] dark:border-white/10 text-xs font-medium text-[#2B0F47] dark:text-[#DDD3EA] inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                 >
                   {copied ? (
                     <>
-                      <Check className="w-3.5 h-3.5 text-[#E6C766]" aria-hidden="true" />
+                      <Check
+                        className="w-3.5 h-3.5 text-[#A98622] dark:text-[#E6C766]"
+                        aria-hidden="true"
+                      />
                       <span>Resumo copiado para a área de transferência</span>
                     </>
                   ) : (
                     <>
-                      <Copy className="w-3.5 h-3.5 text-[#C6B9D8]" aria-hidden="true" />
+                      <Copy
+                        className="w-3.5 h-3.5 text-[#66597A] dark:text-[#C6B9D8]"
+                        aria-hidden="true"
+                      />
                       <span>Copiar resumo do pedido</span>
                     </>
                   )}

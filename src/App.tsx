@@ -12,12 +12,24 @@ import { CartItem, CategoryId, Product, ProductVariant } from './types/catalog';
 import { formatBRL } from './utils/whatsapp';
 
 const CART_STORAGE_KEY = 'store-da-manicure-cart-v1';
+const THEME_STORAGE_KEY = 'store-da-manicure-theme-v1';
 
 type QuickFilterMode = 'all' | 'bestsellers' | 'offers';
+type ThemeMode = 'light' | 'dark';
 
 interface ToastState {
   id: number;
   message: string;
+}
+
+function loadSavedTheme(): ThemeMode {
+  try {
+    const raw = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (raw === 'light' || raw === 'dark') return raw;
+  } catch {
+    // Ignore storage access errors
+  }
+  return 'dark';
 }
 
 function loadSavedCart(): CartItem[] {
@@ -33,6 +45,7 @@ function loadSavedCart(): CartItem[] {
 }
 
 export default function App() {
+  const [theme, setTheme] = useState<ThemeMode>(loadSavedTheme);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState<CategoryId>('Todos');
   const [quickFilter, setQuickFilter] = useState<QuickFilterMode>('all');
@@ -43,6 +56,24 @@ export default function App() {
 
   const catalogRef = useRef<HTMLElement | null>(null);
   const toastTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const isDark = theme === 'dark';
+    document.documentElement.classList.toggle('dark', isDark);
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', isDark ? '#0F0B14' : '#FAF8FC');
+    }
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignore storage access errors
+    }
+  }, [theme]);
+
+  const handleToggleTheme = useCallback(() => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  }, []);
 
   useEffect(() => {
     try {
@@ -236,9 +267,11 @@ export default function App() {
   }, [navigableProducts, selectedProductIndex]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#0F0B14] text-[#FAF8FC]">
+    <div className="min-h-screen flex flex-col bg-[#F7F4FA] dark:bg-[#0F0B14] text-[#16111D] dark:text-[#FAF8FC] transition-colors duration-200">
       <Header
         cartCount={cartCount}
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
         onOpenCart={() => setIsCartOpen(true)}
         onSelectQuickFilter={handleSelectQuickFilter}
       />
@@ -259,7 +292,7 @@ export default function App() {
           {/* Real-Time Search Bar */}
           <div className="relative">
             <Search
-              className="w-4 h-4 text-[#B5A5CA] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="w-4 h-4 text-[#756789] dark:text-[#B5A5CA] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
               aria-hidden="true"
             />
             <input
@@ -268,14 +301,14 @@ export default function App() {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Buscar gel construtor, cabine, motor, primer, pincel..."
               aria-label="Buscar produtos no catálogo"
-              className="w-full min-h-[48px] pl-11 pr-11 py-3 rounded-xl bg-[#181222] border border-white/12 text-sm text-[#FAF8FC] placeholder:text-[#9687AC] focus:outline-none focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/25 transition-all"
+              className="w-full min-h-[48px] pl-11 pr-11 py-3 rounded-xl bg-white dark:bg-[#181222] border border-[#DFD6E8] dark:border-white/12 text-sm text-[#16111D] dark:text-[#FAF8FC] placeholder:text-[#8E7FA3] dark:placeholder:text-[#9687AC] shadow-xs dark:shadow-none focus:outline-none focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/25 transition-all"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
                 aria-label="Limpar busca"
-                className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-lg text-[#C6B9D8] hover:text-[#FAF8FC] hover:bg-white/8 flex items-center justify-center transition-colors cursor-pointer"
+                className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-lg text-[#66597A] hover:text-[#2B0F47] hover:bg-[#F2EEF6] dark:text-[#C6B9D8] dark:hover:text-[#FAF8FC] dark:hover:bg-white/8 flex items-center justify-center transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -299,8 +332,8 @@ export default function App() {
                   onClick={() => handleSelectCategory(category)}
                   className={`min-h-[42px] px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] ${
                     isActive
-                      ? 'bg-[#D4AF37] text-[#140D1C] shadow-sm'
-                      : 'bg-[#191323] text-[#D6CCE4] border border-white/10 hover:border-[#D4AF37]/45 hover:text-[#FAF8FC]'
+                      ? 'bg-[#2B0F47] text-[#FAF8FC] dark:bg-[#D4AF37] dark:text-[#140D1C] shadow-sm'
+                      : 'bg-white text-[#4A3D5E] border border-[#DFD6E8] hover:border-[#2B0F47]/40 hover:text-[#2B0F47] dark:bg-[#191323] dark:text-[#D6CCE4] dark:border-white/10 dark:hover:border-[#D4AF37]/45 dark:hover:text-[#FAF8FC]'
                   }`}
                 >
                   {category}
@@ -312,10 +345,10 @@ export default function App() {
           {/* Section Heading & Count */}
           <div className="mt-6 mb-4 flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h2 className="font-editorial text-2xl sm:text-3xl font-semibold text-[#FAF8FC] leading-tight">
+              <h2 className="font-editorial text-2xl sm:text-3xl font-semibold text-[#2B0F47] dark:text-[#FAF8FC] leading-tight">
                 {activeHeading}
               </h2>
-              <p className="text-xs sm:text-sm text-[#B8ABC9] mt-0.5 tabular-nums">
+              <p className="text-xs sm:text-sm text-[#66597A] dark:text-[#B8ABC9] mt-0.5 tabular-nums">
                 {filteredProducts.length}{' '}
                 {filteredProducts.length === 1 ? 'produto disponível' : 'produtos disponíveis'}
                 {cartCount > 0 ? ` · ${cartCount} na sacola (${formatBRL(cartSubtotal)})` : ''}
@@ -330,7 +363,7 @@ export default function App() {
                   setQuickFilter('all');
                   setSearchQuery('');
                 }}
-                className="min-h-[40px] px-3 py-1.5 text-xs font-semibold text-[#E6C766] hover:text-[#FAF8FC] transition-colors cursor-pointer whitespace-nowrap"
+                className="min-h-[40px] px-3 py-1.5 text-xs font-semibold text-[#2B0F47] hover:text-[#5A2885] dark:text-[#E6C766] dark:hover:text-[#FAF8FC] transition-colors cursor-pointer whitespace-nowrap"
               >
                 Ver todos os produtos
               </button>
@@ -350,11 +383,11 @@ export default function App() {
               ))}
             </div>
           ) : (
-            <div className="my-8 py-14 px-6 rounded-2xl bg-[#16111F] border border-white/10 text-center">
-              <p className="font-editorial text-2xl font-semibold text-[#FAF8FC]">
+            <div className="my-8 py-14 px-6 rounded-2xl bg-white dark:bg-[#16111F] border border-[#E5DDF0] dark:border-white/10 text-center">
+              <p className="font-editorial text-2xl font-semibold text-[#2B0F47] dark:text-[#FAF8FC]">
                 Nenhum produto encontrado
               </p>
-              <p className="mt-2 text-sm text-[#B8ABC9] max-w-md mx-auto">
+              <p className="mt-2 text-sm text-[#66597A] dark:text-[#B8ABC9] max-w-md mx-auto">
                 Não encontramos resultados para &ldquo;{searchQuery}&rdquo; nesta seleção. Tente outro termo ou volte para todos os produtos.
               </p>
               <button
